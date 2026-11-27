@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Aguila } from './Aguila';
 import { abrirBoveda, borrarTodo, crearBoveda, hayBoveda, type Sesion } from './storage';
 
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +21,7 @@ export function Puerta({ onAbierto }: { onAbierto: (s: Sesion) => void }) {
 
   useEffect(() => {
     if (fase === 'llega') {
-      const t = setTimeout(() => setFase('espera'), 1500);
+      const t = setTimeout(() => setFase('espera'), 2000);
       return () => clearTimeout(t);
     }
     if (fase === 'espera') input.current?.focus();
@@ -41,14 +42,14 @@ export function Puerta({ onAbierto }: { onAbierto: (s: Sesion) => void }) {
       setPass('');
       setPass2('');
       setFase('sale');
-      setTimeout(() => onAbierto(s), quieto() ? 0 : 1300);
+      setTimeout(() => onAbierto(s), quieto() ? 0 : 1250);
     } catch {
       fallos.current++;
       setFase('error');
       setMsg('Contraseña incorrecta.');
       setPass('');
-      // Cada fallo añade espera para frenar a quien pruebe contraseñas a mano
-      await new Promise((r) => setTimeout(r, Math.min(30, fallos.current) * 400));
+      // 1,1 s para que el águila termine de negar con la cabeza; cada fallo añade espera
+      await new Promise((r) => setTimeout(r, 1100 + Math.min(30, fallos.current) * 400));
       setFase('espera');
       setOcupado(false);
       return;
@@ -70,6 +71,11 @@ export function Puerta({ onAbierto }: { onAbierto: (s: Sesion) => void }) {
           <i key={i} style={{ top: `${(i * 37) % 100}%`, animationDelay: `${(i % 5) * 0.09}s`, ['--w' as string]: `${30 + ((i * 53) % 50)}vw` }} />
         ))}
       </div>
+      <div className="nubes" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <i key={i} style={{ top: `${8 + ((i * 29) % 80)}%`, animationDelay: `${i * 0.13}s`, ['--s' as string]: `${120 + ((i * 47) % 160)}px` }} />
+        ))}
+      </div>
 
       <div className="puerta-centro">
         <h1 className="puerta-title">
@@ -77,22 +83,10 @@ export function Puerta({ onAbierto }: { onAbierto: (s: Sesion) => void }) {
           <span>XUSTICIERA</span>
         </h1>
         <form className="puerta-form" onSubmit={(e) => void enviar(e)}>
-          <svg className="eagle" viewBox="0 0 200 200" aria-hidden="true">
-            <defs>
-              <linearGradient id="eg" x1="0" x2="1">
-                <stop offset="0" stopColor="#84d2e2" />
-                <stop offset=".55" stopColor="#ffffff" />
-                <stop offset="1" stopColor="#e670ab" />
-              </linearGradient>
-            </defs>
-            <g fill="url(#eg)">
-              <path className="wing up" d="M84 97 C88 70 98 42 112 8 L115 30 L124 13 L124 36 L135 22 L130 47 L142 40 C133 66 127 84 126 96 Z" />
-              <path className="wing down" d="M84 103 C88 130 98 158 112 192 L115 170 L124 187 L124 164 L135 178 L130 153 L142 160 C133 134 127 116 126 104 Z" />
-              <path d="M58 100 C80 90 128 91 150 96 L168 100 L150 104 C128 109 80 110 58 100 Z M62 100 L34 86 L28 100 L34 114 Z" />
-              <circle cx="153" cy="98.5" r="1.6" fill="#12242e" />
-            </g>
-          </svg>
           <p className="puerta-txt">{crear ? 'Crea tu contraseña. Cifra tus datos en este dispositivo y no se puede recuperar: apúntala.' : 'Contraseña de administrador'}</p>
+          <div className="percha">
+            <Aguila estado={fase === 'llega' ? 'llega' : fase === 'sale' ? 'despega' : fase === 'error' ? 'niega' : 'posada'} />
+          </div>
           <label className="sr" htmlFor="pass">
             Contraseña
           </label>

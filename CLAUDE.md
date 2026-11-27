@@ -11,7 +11,7 @@ Vite + React 19 + TypeScript (estricto), sin librerías de UI. `xlsx` (SheetJS, 
 ## Estructura
 - `src/core/` lógica pura con tests: `budget.ts` (resumen del mes, findes, arrastre), `excel.ts` (lectura Unicaja/ING, saneado de IBAN y números largos, clasificación por sector, fusión sin duplicados), `sectores.ts` (secciones de partida sin palabras, aprender), `backup.ts` (PBKDF2 + AES-GCM: bóveda y copia `.aguila`).
 - `src/storage.ts` único acceso a datos: bóveda cifrada en localStorage (`aguila.boveda`, PBKDF2 600k). En la v2 (multiusuario con login) se sustituye este módulo.
-- `src/App.tsx` puerta + navegación + bloqueo a los 5 min en segundo plano · `src/Puerta.tsx` contraseña con el águila · `src/views.tsx` pantallas y gestor de sectores · `src/Hoja.tsx` alta/edición y aprendizaje de sector · `src/ui.tsx` anillos, colores.
+- `src/App.tsx` puerta + navegación + bloqueo a los 5 min en segundo plano · `src/Puerta.tsx` contraseña · `src/Aguila.tsx` águila SVG en degradado (perfil: llega desde fuera con aire y nubes, aleteo cada vez más suave, y despega; frente: posada sobre el campo y niega; animada en `.aguila` de styles.css) · `src/views.tsx` pantallas y gestor de sectores · `src/Hoja.tsx` alta/edición y aprendizaje de sector · `src/ui.tsx` anillos, colores.
 
 ## Reglas de negocio
 - Mes natural; todo se reinicia el día 1. Presupuestos = salario × % de cada bloque.
